@@ -41,7 +41,7 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 28/11/2026 às 18:48 (Horário de Brasília) (`2026-11-28 21:48 UTC`)
+> **Última atualização:** 29/11/2026 às 10:03 (Horário de Brasília) (`2026-11-29 13:03 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
@@ -55,9 +55,9 @@ Coleção de papéis de parede projetados para celulares.
 
 | Diretório / Recurso | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
 | :--- | :---: | :---: | :---: |
-| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **3.692 GB** | 3780.1 MB | 1306 |
-| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.049 GB** | 50.5 MB | 1321 |
-| **Total do Repositório** | **3.749 GB** | **3839.0 MB** | 2729 |
+| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **3.738 GB** | 3828.2 MB | 1332 |
+| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.050 GB** | 51.2 MB | 1347 |
+| **Total do Repositório** | **3.797 GB** | **3887.8 MB** | 2781 |
 
 ### Status das Descrições e Classificação por IA
 
@@ -82,11 +82,11 @@ Coleção de papéis de parede projetados para celulares.
 | `Anime` | **212** | 16.0% |
 | `Abstract` | **162** | 12.2% |
 | `Nature` | **139** | 10.5% |
-| `Fantasy` | **106** | 8.0% |
+| `Fantasy` | **105** | 7.9% |
 | `Animals` | **82** | 6.2% |
 | `Cars` | **80** | 6.0% |
 | `Minimal` | **71** | 5.4% |
-| `Games` | **67** | 5.1% |
+| `Games` | **68** | 5.1% |
 | `Space` | **54** | 4.1% |
 | `City` | **17** | 1.3% |
 | `Live` | **10** | 0.8% |
