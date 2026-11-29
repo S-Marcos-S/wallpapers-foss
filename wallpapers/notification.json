@@ -1,7 +1,7 @@
 {
-  "id": "notif_1795961300",
-  "title": "Goku Black e Wukong chegaram!",
-  "message": "28 novos wallpapers de anime e games te esperam",
+  "id": "notif_1795989506",
+  "title": "Goku e Wukong chegaram!",
+  "message": "28 novos wallpapers épicos de anime e games",
   "count": 28,
   "wallpaper_ids": [
     "tg_43664",
@@ -33,6 +33,6 @@
     "tg_45762",
     "tg_45706"
   ],
-  "timestamp": 1795961300629,
+  "timestamp": 1795989506011,
   "generated_by": "gemini"
 }
