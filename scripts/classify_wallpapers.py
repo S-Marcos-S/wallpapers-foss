@@ -206,13 +206,15 @@ def should_skip_classification(item: Dict[str, Any]) -> bool:
     if is_generic_name or is_generic_cat:
         return False
 
+    # Skip if already classified by Gemini and PT-BR title was reviewed (or has no English triggers)
+    if item.get("classified_by") == "gemini":
+        if item.get("pt_title_reviewed") or not is_english_title(name):
+            return True
+        return False
+
     # Items with English titles should never be skipped: they must be curated to Portuguese
     if is_english_title(name):
         return False
-
-    # Skip if already classified by Gemini and has real Portuguese name
-    if item.get("classified_by") == "gemini":
-        return True
 
     # If classified by Simple AI, skip unless upgrade is enabled
     if item.get("classified_by") == "simple_ai":
@@ -249,15 +251,18 @@ def main():
 
     # Prioritize newly backfilled items if available
     new_ids_file = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
-    priority_ids = set()
+    priority_ids_list: List[str] = []
     if os.path.exists(new_ids_file):
         try:
             with open(new_ids_file, "r", encoding="utf-8") as f:
-                priority_ids = set(json.load(f))
+                loaded_ids = json.load(f)
+            if isinstance(loaded_ids, list):
+                priority_ids_list = [str(x) for x in loaded_ids]
             os.remove(new_ids_file)
-            print(f"Prioritizing {len(priority_ids)} newly backfilled wallpapers.")
+            print(f"Prioritizing {len(priority_ids_list)} newly backfilled wallpapers.")
         except Exception:
             pass
+    priority_ids = set(priority_ids_list)
 
     # Filter candidates with strict priority:
     # 0: Explicit new IDs (.newly_added_ids.json)
@@ -291,7 +296,7 @@ def main():
     to_classify = sorted(candidates, key=get_candidate_priority)
     print(f"Wallpapers needing classification/curation: {len(to_classify)}")
 
-    if not to_classify:
+    if not to_classify and not priority_ids_list:
         print("All wallpapers are already well-classified and curated in Portuguese. Nothing to do!")
         return
 
@@ -307,11 +312,13 @@ def main():
             # If thumbnail cannot be downloaded but title has English words, translate title via text API fallback
             if is_english_title(item.get("name", "")) and GEMINI_API_KEY:
                 translated = translate_title_with_gemini(item["name"], GEMINI_API_KEY)
-                if translated and translated != item["name"]:
-                    print(f"[{idx+1}/{min(len(to_classify), MAX_PER_RUN)}] Translated title via text API: '{item['name']}' -> '{translated}'")
-                    item["name"] = translated
-                    updated_count += 1
-                    updated_items.append(item)
+                if translated:
+                    if translated != item["name"]:
+                        print(f"[{idx+1}/{min(len(to_classify), MAX_PER_RUN)}] Translated title via text API: '{item['name']}' -> '{translated}'")
+                        item["name"] = translated
+                        updated_count += 1
+                        updated_items.append(item)
+                    item["pt_title_reviewed"] = True
                     catalog["wallpapers"] = wallpapers
                     with open(CATALOG_PATH, "w", encoding="utf-8") as f:
                         json.dump(catalog, f, indent=2, ensure_ascii=False)
@@ -362,6 +369,8 @@ def main():
             item["search_terms"] = search_terms
             item["tags"] = list(dict.fromkeys(tags))
             item["classified_by"] = used_method
+            if used_method == "gemini":
+                item["pt_title_reviewed"] = True
 
             if assigned_cat not in existing_cat_ids:
                 label = assigned_cat.replace("_", " ").capitalize()
@@ -390,10 +399,21 @@ def main():
         json.dump(catalog, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    if updated_items:
-        print(f"\n[Notification] Gerando notificação dinâmica para {len(updated_items)} papéis de parede...")
-        notif = generate_dynamic_notification(updated_items, GEMINI_API_KEY)
+    # Only generate push notification for newly ingested drops (never overwrite notification.json during backlog upgrades)
+    by_id = {w["id"]: w for w in wallpapers}
+    if priority_ids_list:
+        notify_items = [by_id[wid] for wid in priority_ids_list if wid in by_id]
+    elif os.environ.get("GENERATE_NOTIFICATION", "").lower() in ("true", "1"):
+        notify_items = updated_items
+    else:
+        notify_items = []
+
+    if notify_items:
+        print(f"\n[Notification] Generating dynamic notification for {len(notify_items)} newly added wallpapers...")
+        notif = generate_dynamic_notification(notify_items, GEMINI_API_KEY)
         save_notification(notif, catalog)
+    elif updated_items:
+        print(f"\n[Notification] Skipping notification update: {len(updated_items)} existing catalog items were upgraded without new wallpaper additions.")
 
     print(f"\nDone! Successfully classified {updated_count} wallpapers.")
 

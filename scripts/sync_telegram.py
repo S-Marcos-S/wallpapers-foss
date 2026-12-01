@@ -381,6 +381,8 @@ async def process_media_message(
     if dhash is not None:
         new_entry["visual_hash"] = f"{dhash:016x}"
         existing_dhashes.add(dhash)
+    if classified_by == "gemini":
+        new_entry["pt_title_reviewed"] = True
 
     existing_ids.add(item_id)
     existing_hashes.add(content_hash)

@@ -432,6 +432,15 @@ def main():
 
         print(f" -> Successfully registered {item_id} ({media_type.upper()}, {width}x{height})")
 
+    # Save newly added IDs for downstream classifier & notification generation
+    if added_items:
+        tmp_path = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+        try:
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump([it["id"] for it in added_items], f)
+        except Exception as e:
+            print(f"Notice: Could not write .newly_added_ids.json: {e}")
+
     # Save catalog
     catalog["wallpapers"] = existing_wallpapers
     with open(CATALOG_PATH, "w", encoding="utf-8") as f:

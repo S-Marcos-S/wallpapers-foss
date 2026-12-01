@@ -116,7 +116,12 @@ ACCEPTED_LOANWORDS = {
     "fast food", "cyberpunk", "pixel art", "vaporwave", "synthwave", "lo-fi", "lofi",
     "setup", "drift", "cosplay", "streetwear", "gamer", "gaming", "render",
     "oled", "amoled", "led", "hd", "4k", "3d", "gt", "rs", "gt3", "shelby", "v8", "v12",
-    "spider-man", "batman", "iron man", "superman", "x-men", "deadpool", "wolverine"
+    "spider-man", "spider man", "batman", "iron man", "superman", "x-men", "deadpool", "wolverine",
+    "black myth", "goku black", "black clover", "black widow", "black panther",
+    "dragon ball", "space needle", "empire state building", "playful cloud",
+    "wile e. coyote", "muscle car", "off-road", "off road", "attack on titan",
+    "thug life", "dark souls", "hollow knight", "ghost rider", "shadow monarch",
+    "star wars", "new york", "los angeles", "batmobile", "sun wukong"
 }
 
 
@@ -128,8 +133,8 @@ def is_english_title(title: str) -> bool:
     if t_lower.startswith("wallpaper #") or t_lower.startswith("live wallpaper #") or t_lower.startswith("papel de parede #"):
         return False
 
-    # Mask accepted loanwords first so they do not trigger translation
-    for loanword in ACCEPTED_LOANWORDS:
+    # Mask accepted loanwords longest-first so compound proper nouns do not trigger translation
+    for loanword in sorted(ACCEPTED_LOANWORDS, key=len, reverse=True):
         if loanword in t_lower:
             t_lower = t_lower.replace(loanword, " ")
 
@@ -536,12 +541,14 @@ def should_skip_classification(item: Dict[str, Any]) -> bool:
     )
     is_generic_cat = item.get("category", "") in ("images", "unknown", "")
 
-    # Items with English titles should never be skipped: they must be curated to Portuguese
-    if is_english_title(name):
+    # Items with English titles should be curated to Portuguese once unless already reviewed
+    if item.get("classified_by") == "gemini" and not is_generic and not is_generic_cat:
+        if item.get("pt_title_reviewed") or not is_english_title(name):
+            return True
         return False
 
-    if item.get("classified_by") == "gemini" and not is_generic and not is_generic_cat:
-        return True
+    if is_english_title(name):
+        return False
 
     # Simple AI items should be upgraded by Gemini
     if item.get("classified_by") == "simple_ai":
@@ -570,6 +577,21 @@ def main():
     wallpapers = catalog.get("wallpapers", [])
     print(f"Loaded {len(wallpapers)} wallpapers from catalog.")
 
+    # Consume newly added IDs from upstream sync/issue scripts so notifications reflect real new drops
+    new_ids_file = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+    newly_added_ids_list: List[str] = []
+    if os.path.exists(new_ids_file):
+        try:
+            with open(new_ids_file, "r", encoding="utf-8") as f:
+                loaded_ids = json.load(f)
+            if isinstance(loaded_ids, list):
+                newly_added_ids_list = [str(x) for x in loaded_ids]
+            os.remove(new_ids_file)
+            print(f"Loaded {len(newly_added_ids_list)} newly added wallpaper IDs from upstream sync.")
+        except Exception as e:
+            print(f"Notice: Could not read .newly_added_ids.json: {e}")
+    newly_added_ids_set = set(newly_added_ids_list)
+
     existing_cat_ids = {c["id"] for c in STANDARD_CATEGORIES}
     categories_dict = {c["id"]: c for c in STANDARD_CATEGORIES}
 
@@ -577,7 +599,19 @@ def main():
     updated_count = 0
     updated_items: List[Dict[str, Any]] = []
     consecutive_failures = 0
-    total = len(wallpapers)
+
+    def is_unclassified_drop(item: Dict[str, Any]) -> bool:
+        name = item.get("name", "")
+        cat = item.get("category", "")
+        cb = item.get("classified_by")
+        return (
+            cb is None
+            or cb in ("", "raw")
+            or name.startswith("Wallpaper #")
+            or name.startswith("Live Wallpaper #")
+            or name.startswith("Papel de Parede #")
+            or cat in ("images", "unknown", "")
+        )
 
     # Sort candidates by priority:
     # 0: Unclassified or generic items (new drops from sync_telegram or issues)
@@ -585,29 +619,20 @@ def main():
     # 2: Simple AI items to be upgraded
     # 3: Remaining items
     def get_candidate_priority(item: Dict[str, Any]) -> int:
-        name = item.get("name", "")
-        cat = item.get("category", "")
-        cb = item.get("classified_by")
-        if (
-            cb is None
-            or cb == ""
-            or name.startswith("Wallpaper #")
-            or name.startswith("Live Wallpaper #")
-            or name.startswith("Papel de Parede #")
-            or cat in ("images", "unknown", "")
-        ):
+        if item.get("id") in newly_added_ids_set or is_unclassified_drop(item):
             return 0
-        if is_english_title(name):
+        if is_english_title(item.get("name", "")):
             return 1
-        if cb == "simple_ai":
+        if item.get("classified_by") == "simple_ai":
             return 2
         return 3
 
     unfiltered_candidates = [w for w in wallpapers if not should_skip_classification(w)]
     candidates = sorted(unfiltered_candidates, key=get_candidate_priority)
+    fresh_unclassified_ids = {w["id"] for w in unfiltered_candidates if is_unclassified_drop(w)}
     print(f"Wallpapers needing classification/curation: {len(candidates)} (batch limit: {MAX_PER_RUN})")
 
-    if not candidates:
+    if not candidates and not newly_added_ids_list:
         print("All wallpapers are already well-classified and curated in Portuguese. Nothing to do!")
         return
 
@@ -618,11 +643,13 @@ def main():
             # If thumbnail cannot be downloaded but title is in English, translate title via text API fallback
             if is_english_title(item.get("name", "")):
                 translated = translate_title_with_gemini(item["name"], GEMINI_API_KEY)
-                if translated and translated != item["name"]:
-                    print(f"[{updated_count+1}/{MAX_PER_RUN}] Translated English title via text API: '{item['name']}' -> '{translated}'")
-                    item["name"] = translated
-                    updated_count += 1
-                    updated_items.append(item)
+                if translated:
+                    if translated != item["name"]:
+                        print(f"[{updated_count+1}/{MAX_PER_RUN}] Translated English title via text API: '{item['name']}' -> '{translated}'")
+                        item["name"] = translated
+                        updated_count += 1
+                        updated_items.append(item)
+                    item["pt_title_reviewed"] = True
                     catalog["wallpapers"] = wallpapers
                     with open(CATALOG_PATH, "w", encoding="utf-8") as f:
                         json.dump(catalog, f, indent=2, ensure_ascii=False)
@@ -657,6 +684,7 @@ def main():
             item["search_terms"] = search_terms
             item["tags"] = list(dict.fromkeys(tags))
             item["classified_by"] = "gemini"
+            item["pt_title_reviewed"] = True
 
             if assigned_cat not in existing_cat_ids:
                 label = assigned_cat.replace("_", " ").capitalize()
@@ -680,11 +708,13 @@ def main():
             # Fallback: if multimodal analysis failed but item has English title, try text translation
             if is_english_title(item.get("name", "")):
                 translated = translate_title_with_gemini(item["name"], GEMINI_API_KEY)
-                if translated and translated != item["name"]:
-                    print(f" -> Text fallback translated title: '{item['name']}' -> '{translated}'")
-                    item["name"] = translated
-                    updated_count += 1
-                    updated_items.append(item)
+                if translated:
+                    if translated != item["name"]:
+                        print(f" -> Text fallback translated title: '{item['name']}' -> '{translated}'")
+                        item["name"] = translated
+                        updated_count += 1
+                        updated_items.append(item)
+                    item["pt_title_reviewed"] = True
                     catalog["wallpapers"] = wallpapers
                     with open(CATALOG_PATH, "w", encoding="utf-8") as f:
                         json.dump(catalog, f, indent=2, ensure_ascii=False)
@@ -705,10 +735,19 @@ def main():
         json.dump(catalog, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    if updated_items:
-        print(f"\n[Notification] Gerando notificação dinâmica para {len(updated_items)} papéis de parede...")
-        notif = generate_dynamic_notification(updated_items, GEMINI_API_KEY)
+    # Build notification exclusively from newly added wallpapers (not old backlog re-classifications)
+    by_id = {w["id"]: w for w in wallpapers}
+    if newly_added_ids_list:
+        notify_items = [by_id[wid] for wid in newly_added_ids_list if wid in by_id]
+    else:
+        notify_items = [it for it in updated_items if it["id"] in fresh_unclassified_ids]
+
+    if notify_items:
+        print(f"\n[Notification] Generating dynamic notification for {len(notify_items)} newly added wallpapers...")
+        notif = generate_dynamic_notification(notify_items, GEMINI_API_KEY)
         save_notification(notif, catalog)
+    elif updated_items:
+        print(f"\n[Notification] Skipping notification update: {len(updated_items)} existing catalog items were updated without new wallpaper additions.")
 
     print(f"\nSuccessfully categorized {updated_count} wallpapers with Gemini Flash!")
 
