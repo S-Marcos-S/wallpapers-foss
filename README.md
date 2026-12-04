@@ -41,15 +41,15 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 04/12/2026 às 02:02 (Horário de Brasília) (`2026-12-04 05:02 UTC`)
+> **Última atualização:** 04/12/2026 às 02:51 (Horário de Brasília) (`2026-12-04 05:51 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
-| **Wallpapers HD no Canal Oficial** | **20557** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
-| **Wallpapers Curados no Aplicativo** | **1360** | **6.6%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19197** | Fila de expansão e curadoria contínua |
+| **Wallpapers HD no Canal Oficial** | **20561** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
+| **Wallpapers Curados no Aplicativo** | **1363** | **6.6%** `█░░░░░░░░░░░░░░░░░░░` |
+| **Restantes para Curadoria** | **19198** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco
 
@@ -63,26 +63,26 @@ Coleção de papéis de parede projetados para celulares.
 
 | Método de Descrição | Quantidade | Porcentagem | Barra de Progresso |
 | :--- | :---: | :---: | :--- |
-| **IA Avançada (Google Gemini)** | **1355** | **99.6%** | `███████████████████░` |
+| **IA Avançada (Google Gemini)** | **1358** | **99.6%** | `███████████████████░` |
 | **IA Simples (MobileNetV3 / Local)** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Curadoria Manual (Humana)** | **5** | **0.4%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Pendentes / Sem Descrição** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
-| **Total Geral no Catálogo** | **1360** | **100%** | |
+| **Total Geral no Catálogo** | **1363** | **100%** | |
 
 ### Tipos de Papéis de Parede
 
-- **Imagens Estáticas (WebP / JPG):** **1350** (99.3%)
+- **Imagens Estáticas (WebP / JPG):** **1353** (99.3%)
 - **Live Wallpapers / Vídeos (MP4):** **10** (0.7%)
 
 ### Distribuição por Categorias
 
 | Categoria | Quantidade | Proporção |
 | :--- | :---: | :---: |
-| `Oled` | **313** | 23.0% |
-| `Anime` | **224** | 16.5% |
-| `Abstract` | **162** | 11.9% |
+| `Oled` | **314** | 23.0% |
+| `Anime` | **224** | 16.4% |
+| `Abstract` | **164** | 12.0% |
 | `Nature` | **139** | 10.2% |
-| `Fantasy` | **115** | 8.5% |
+| `Fantasy` | **115** | 8.4% |
 | `Animals` | **85** | 6.2% |
 | `Cars` | **80** | 5.9% |
 | `Minimal` | **73** | 5.4% |
