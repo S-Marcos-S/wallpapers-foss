@@ -1,13 +1,11 @@
 {
-  "id": "notif_1796363486",
-  "title": "Ondas Douradas & OLED na área!",
-  "message": "Confira 3 novos wallpapers fluidos e abstratos!",
-  "count": 3,
+  "id": "notif_1796421387",
+  "title": "Ondas de Luxo na sua tela! ✨",
+  "message": "Confira o novo wallpaper Bordô e Ouro Rosa!",
+  "count": 1,
   "wallpaper_ids": [
-    "tg_46673",
-    "tg_46672",
-    "tg_46670"
+    "tg_46671"
   ],
-  "timestamp": 1796363486415,
+  "timestamp": 1796421387133,
   "generated_by": "gemini"
 }

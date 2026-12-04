@@ -60,6 +60,49 @@
   ],
   "wallpapers": [
     {
+      "id": "tg_46671",
+      "name": "Ondas Fluídas Bordô e Ouro Rosa",
+      "author": "Wallpaper HD/4K (Amanda)",
+      "author_url": "https://t.me/amandinhawallpaper",
+      "thumbnail_url": "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers/thumbnails/tg_46671.webp",
+      "full_url": "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers/full/tg_46671.jpg",
+      "primary_color": "#5E1D27",
+      "category": "abstract",
+      "type": "image",
+      "is_live": false,
+      "tags": [
+        "abstract",
+        "abstrato",
+        "waves",
+        "ondas",
+        "maroon",
+        "vinho",
+        "gold",
+        "3d"
+      ],
+      "search_terms": [
+        "abstrato",
+        "abstract",
+        "ondas",
+        "waves",
+        "fluido",
+        "fluid",
+        "vinho",
+        "maroon",
+        "burgundy",
+        "ouro rosa",
+        "rose gold",
+        "glitter",
+        "partículas",
+        "brilho",
+        "3d render"
+      ],
+      "content_hash": "cef70bcbc7d82ecb412f57a1c4ac2cc8",
+      "classified_by": "gemini",
+      "visual_hash": "0001078680c06000",
+      "pt_title_reviewed": true
+    },
+    {
       "id": "tg_46673",
       "name": "Ondas Fluídas Roxas e Douradas",
       "author": "Wallpaper HD/4K (Amanda)",
@@ -55062,16 +55105,14 @@
     }
   ],
   "latest_notification": {
-    "id": "notif_1796363486",
-    "title": "Ondas Douradas & OLED na área!",
-    "message": "Confira 3 novos wallpapers fluidos e abstratos!",
-    "count": 3,
+    "id": "notif_1796421387",
+    "title": "Ondas de Luxo na sua tela! ✨",
+    "message": "Confira o novo wallpaper Bordô e Ouro Rosa!",
+    "count": 1,
     "wallpaper_ids": [
-      "tg_46673",
-      "tg_46672",
-      "tg_46670"
+      "tg_46671"
     ],
-    "timestamp": 1796363486415,
+    "timestamp": 1796421387133,
     "generated_by": "gemini"
   },
   "backfill_cursor_id": 43496,
