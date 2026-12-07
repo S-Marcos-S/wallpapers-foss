@@ -41,7 +41,7 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 06/12/2026 às 11:23 (Horário de Brasília) (`2026-12-06 14:23 UTC`)
+> **Última atualização:** 07/12/2026 às 11:51 (Horário de Brasília) (`2026-12-07 14:51 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
@@ -55,9 +55,9 @@ Coleção de papéis de parede projetados para celulares.
 
 | Diretório / Recurso | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
 | :--- | :---: | :---: | :---: |
-| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **3.827 GB** | 3918.9 MB | 1372 |
-| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.052 GB** | 53.2 MB | 1387 |
-| **Total do Repositório** | **3.887 GB** | **3980.6 MB** | 2861 |
+| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **3.915 GB** | 4008.6 MB | 1407 |
+| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.054 GB** | 55.0 MB | 1422 |
+| **Total do Repositório** | **3.977 GB** | **4072.1 MB** | 2931 |
 
 ### Status das Descrições e Classificação por IA
 
