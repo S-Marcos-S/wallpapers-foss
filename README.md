@@ -41,23 +41,23 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 09/12/2026 às 15:51 (Horário de Brasília) (`2026-12-09 18:51 UTC`)
+> **Última atualização:** 10/12/2026 às 16:21 (Horário de Brasília) (`2026-12-10 19:21 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
-| **Wallpapers HD no Canal Oficial** | **20625** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
+| **Wallpapers HD no Canal Oficial** | **20640** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
 | **Wallpapers Curados no Aplicativo** | **1425** | **6.9%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19200** | Fila de expansão e curadoria contínua |
+| **Restantes para Curadoria** | **19215** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco
 
 | Diretório / Recurso | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
 | :--- | :---: | :---: | :---: |
-| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **3.941 GB** | 4035.3 MB | 1422 |
-| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.054 GB** | 55.2 MB | 1437 |
-| **Total do Repositório** | **4.003 GB** | **4098.9 MB** | 2961 |
+| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **3.962 GB** | 4056.8 MB | 1433 |
+| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.054 GB** | 55.3 MB | 1448 |
+| **Total do Repositório** | **4.024 GB** | **4120.6 MB** | 2983 |
 
 ### Status das Descrições e Classificação por IA
 
