@@ -41,15 +41,15 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 10/12/2026 às 16:21 (Horário de Brasília) (`2026-12-10 19:21 UTC`)
+> **Última atualização:** 10/12/2026 às 17:52 (Horário de Brasília) (`2026-12-10 20:52 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
-| **Wallpapers HD no Canal Oficial** | **20640** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
-| **Wallpapers Curados no Aplicativo** | **1425** | **6.9%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19215** | Fila de expansão e curadoria contínua |
+| **Wallpapers HD no Canal Oficial** | **20662** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
+| **Wallpapers Curados no Aplicativo** | **1462** | **7.1%** `█░░░░░░░░░░░░░░░░░░░` |
+| **Restantes para Curadoria** | **19200** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco
 
@@ -63,32 +63,32 @@ Coleção de papéis de parede projetados para celulares.
 
 | Método de Descrição | Quantidade | Porcentagem | Barra de Progresso |
 | :--- | :---: | :---: | :--- |
-| **IA Avançada (Google Gemini)** | **1420** | **99.6%** | `███████████████████░` |
+| **IA Avançada (Google Gemini)** | **1457** | **99.7%** | `███████████████████░` |
 | **IA Simples (MobileNetV3 / Local)** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
-| **Curadoria Manual (Humana)** | **5** | **0.4%** | `░░░░░░░░░░░░░░░░░░░░` |
+| **Curadoria Manual (Humana)** | **5** | **0.3%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Pendentes / Sem Descrição** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
-| **Total Geral no Catálogo** | **1425** | **100%** | |
+| **Total Geral no Catálogo** | **1462** | **100%** | |
 
 ### Tipos de Papéis de Parede
 
-- **Imagens Estáticas (WebP / JPG):** **1415** (99.3%)
+- **Imagens Estáticas (WebP / JPG):** **1452** (99.3%)
 - **Live Wallpapers / Vídeos (MP4):** **10** (0.7%)
 
 ### Distribuição por Categorias
 
 | Categoria | Quantidade | Proporção |
 | :--- | :---: | :---: |
-| `Oled` | **331** | 23.2% |
-| `Anime` | **247** | 17.3% |
-| `Abstract` | **177** | 12.4% |
-| `Nature` | **139** | 9.8% |
-| `Fantasy` | **121** | 8.5% |
-| `Animals` | **85** | 6.0% |
-| `Cars` | **80** | 5.6% |
-| `Minimal` | **74** | 5.2% |
-| `Games` | **72** | 5.1% |
-| `Space` | **56** | 3.9% |
-| `City` | **18** | 1.3% |
+| `Oled` | **332** | 22.7% |
+| `Anime` | **247** | 16.9% |
+| `Abstract` | **182** | 12.4% |
+| `Nature` | **147** | 10.1% |
+| `Fantasy` | **128** | 8.8% |
+| `Cars` | **87** | 6.0% |
+| `Animals` | **85** | 5.8% |
+| `Minimal` | **81** | 5.5% |
+| `Games` | **73** | 5.0% |
+| `Space` | **56** | 3.8% |
+| `City` | **19** | 1.3% |
 | `Live` | **10** | 0.7% |
 | `Cyberpunk` | **9** | 0.6% |
 | `Images` | **3** | 0.2% |
