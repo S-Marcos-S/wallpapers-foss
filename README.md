@@ -41,15 +41,15 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 12/12/2026 às 17:33 (Horário de Brasília) (`2026-12-12 20:33 UTC`)
+> **Última atualização:** 13/12/2026 às 15:55 (Horário de Brasília) (`2026-12-13 18:55 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
-| **Wallpapers HD no Canal Oficial** | **20662** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
+| **Wallpapers HD no Canal Oficial** | **20715** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
 | **Wallpapers Curados no Aplicativo** | **1463** | **7.1%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19199** | Fila de expansão e curadoria contínua |
+| **Restantes para Curadoria** | **19252** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco
 
