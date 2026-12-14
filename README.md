@@ -41,37 +41,37 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 14/12/2026 às 17:32 (Horário de Brasília) (`2026-12-14 20:32 UTC`)
+> **Última atualização:** 14/12/2026 às 19:16 (Horário de Brasília) (`2026-12-14 22:16 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
 | **Wallpapers HD no Canal Oficial** | **20715** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
-| **Wallpapers Curados no Aplicativo** | **1511** | **7.3%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19204** | Fila de expansão e curadoria contínua |
+| **Wallpapers Curados no Aplicativo** | **1513** | **7.3%** `█░░░░░░░░░░░░░░░░░░░` |
+| **Restantes para Curadoria** | **19202** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco
 
 | Diretório / Recurso | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
 | :--- | :---: | :---: | :---: |
-| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **4.188 GB** | 4288.1 MB | 1519 |
-| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.057 GB** | 58.4 MB | 1534 |
-| **Total do Repositório** | **4.253 GB** | **4355.1 MB** | 3155 |
+| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **4.192 GB** | 4292.7 MB | 1521 |
+| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.057 GB** | 58.4 MB | 1536 |
+| **Total do Repositório** | **4.258 GB** | **4359.8 MB** | 3159 |
 
 ### Status das Descrições e Classificação por IA
 
 | Método de Descrição | Quantidade | Porcentagem | Barra de Progresso |
 | :--- | :---: | :---: | :--- |
-| **IA Avançada (Google Gemini)** | **1506** | **99.7%** | `███████████████████░` |
+| **IA Avançada (Google Gemini)** | **1508** | **99.7%** | `███████████████████░` |
 | **IA Simples (MobileNetV3 / Local)** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Curadoria Manual (Humana)** | **5** | **0.3%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Pendentes / Sem Descrição** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
-| **Total Geral no Catálogo** | **1511** | **100%** | |
+| **Total Geral no Catálogo** | **1513** | **100%** | |
 
 ### Tipos de Papéis de Parede
 
-- **Imagens Estáticas (WebP / JPG):** **1501** (99.3%)
+- **Imagens Estáticas (WebP / JPG):** **1503** (99.3%)
 - **Live Wallpapers / Vídeos (MP4):** **10** (0.7%)
 
 ### Distribuição por Categorias
@@ -83,7 +83,7 @@ Coleção de papéis de parede projetados para celulares.
 | `Abstract` | **201** | 13.3% |
 | `Nature` | **150** | 9.9% |
 | `Fantasy` | **131** | 8.7% |
-| `Minimal` | **87** | 5.8% |
+| `Minimal` | **89** | 5.9% |
 | `Cars` | **87** | 5.8% |
 | `Animals` | **85** | 5.6% |
 | `Games` | **73** | 4.8% |
