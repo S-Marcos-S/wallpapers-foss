@@ -1,12 +1,11 @@
 {
-  "id": "notif_1797286575",
-  "title": "Toque Minimalista no ar! ✨",
-  "message": "Confira 2 novos fundos de montanhas e aquarela!",
-  "count": 2,
+  "id": "notif_1797383000",
+  "title": "Montanhas minimalistas!",
+  "message": "Confira 1 novo wallpaper em escala de cinza",
+  "count": 1,
   "wallpaper_ids": [
-    "tg_46897",
-    "tg_46891"
+    "tg_46889"
   ],
-  "timestamp": 1797286575546,
+  "timestamp": 1797383000784,
   "generated_by": "gemini"
 }

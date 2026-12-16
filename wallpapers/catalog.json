@@ -60,6 +60,49 @@
   ],
   "wallpapers": [
     {
+      "id": "tg_46889",
+      "name": "Montanhas Minimalistas em Escala de Cinza",
+      "author": "Wallpaper HD/4K (Amanda)",
+      "author_url": "https://t.me/amandinhawallpaper",
+      "thumbnail_url": "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers/thumbnails/tg_46889.webp",
+      "full_url": "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers/full/tg_46889.png",
+      "primary_color": "#4A4A4A",
+      "category": "minimal",
+      "type": "image",
+      "is_live": false,
+      "tags": [
+        "minimal",
+        "mountains",
+        "grayscale",
+        "monochrome",
+        "nature",
+        "vector",
+        "minimalista",
+        "montanhas"
+      ],
+      "search_terms": [
+        "montanha",
+        "montanhas",
+        "minimalista",
+        "escala de cinza",
+        "cinza",
+        "preto e branco",
+        "vetor",
+        "camadas",
+        "paisagem",
+        "mountain",
+        "mountains",
+        "minimal",
+        "grayscale",
+        "monochrome",
+        "landscape"
+      ],
+      "content_hash": "1f706d7fed5dfa40721dbb5a23ee4131",
+      "classified_by": "gemini",
+      "visual_hash": "003f4f0f1f000000",
+      "pt_title_reviewed": true
+    },
+    {
       "id": "tg_46897",
       "name": "Aquarela Minimalista Verde Oliva",
       "author": "Wallpaper HD/4K (Amanda)",
@@ -61239,15 +61282,14 @@
     }
   ],
   "latest_notification": {
-    "id": "notif_1797286575",
-    "title": "Toque Minimalista no ar! ✨",
-    "message": "Confira 2 novos fundos de montanhas e aquarela!",
-    "count": 2,
+    "id": "notif_1797383000",
+    "title": "Montanhas minimalistas!",
+    "message": "Confira 1 novo wallpaper em escala de cinza",
+    "count": 1,
     "wallpaper_ids": [
-      "tg_46897",
-      "tg_46891"
+      "tg_46889"
     ],
-    "timestamp": 1797286575546,
+    "timestamp": 1797383000784,
     "generated_by": "gemini"
   },
   "backfill_cursor_id": 43496,
