@@ -1,11 +1,28 @@
 {
-  "id": "notif_1797383000",
-  "title": "Montanhas minimalistas!",
-  "message": "Confira 1 novo wallpaper em escala de cinza",
-  "count": 1,
+  "id": "notif_1797592208",
+  "title": "Thor e X-Men chegaram!",
+  "message": "18 novos wallpapers épicos da Marvel no ar",
+  "count": 18,
   "wallpaper_ids": [
-    "tg_46889"
+    "tg_47045",
+    "tg_47044",
+    "tg_47043",
+    "tg_47042",
+    "tg_47041",
+    "tg_47040",
+    "tg_47039",
+    "tg_47038",
+    "tg_47029",
+    "tg_47028",
+    "tg_47027",
+    "tg_47026",
+    "tg_47025",
+    "tg_47019",
+    "tg_47018",
+    "tg_47017",
+    "tg_47016",
+    "tg_47015"
   ],
-  "timestamp": 1797383000784,
+  "timestamp": 1797592208179,
   "generated_by": "gemini"
 }

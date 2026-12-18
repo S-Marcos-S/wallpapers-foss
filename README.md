@@ -41,15 +41,15 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 18/12/2026 às 07:24 (Horário de Brasília) (`2026-12-18 10:24 UTC`)
+> **Última atualização:** 18/12/2026 às 08:10 (Horário de Brasília) (`2026-12-18 11:10 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
 | **Wallpapers HD no Canal Oficial** | **20733** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
-| **Wallpapers Curados no Aplicativo** | **1514** | **7.3%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19219** | Fila de expansão e curadoria contínua |
+| **Wallpapers Curados no Aplicativo** | **1532** | **7.4%** `█░░░░░░░░░░░░░░░░░░░` |
+| **Restantes para Curadoria** | **19201** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco
 
@@ -63,32 +63,32 @@ Coleção de papéis de parede projetados para celulares.
 
 | Método de Descrição | Quantidade | Porcentagem | Barra de Progresso |
 | :--- | :---: | :---: | :--- |
-| **IA Avançada (Google Gemini)** | **1509** | **99.7%** | `███████████████████░` |
+| **IA Avançada (Google Gemini)** | **1527** | **99.7%** | `███████████████████░` |
 | **IA Simples (MobileNetV3 / Local)** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Curadoria Manual (Humana)** | **5** | **0.3%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Pendentes / Sem Descrição** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
-| **Total Geral no Catálogo** | **1514** | **100%** | |
+| **Total Geral no Catálogo** | **1532** | **100%** | |
 
 ### Tipos de Papéis de Parede
 
-- **Imagens Estáticas (WebP / JPG):** **1504** (99.3%)
+- **Imagens Estáticas (WebP / JPG):** **1522** (99.3%)
 - **Live Wallpapers / Vídeos (MP4):** **10** (0.7%)
 
 ### Distribuição por Categorias
 
 | Categoria | Quantidade | Proporção |
 | :--- | :---: | :---: |
-| `Oled` | **343** | 22.7% |
-| `Anime` | **254** | 16.8% |
-| `Abstract` | **201** | 13.3% |
-| `Nature` | **150** | 9.9% |
-| `Fantasy` | **131** | 8.7% |
+| `Oled` | **348** | 22.7% |
+| `Anime` | **254** | 16.6% |
+| `Abstract` | **201** | 13.1% |
+| `Nature` | **150** | 9.8% |
+| `Fantasy` | **144** | 9.4% |
 | `Minimal` | **90** | 5.9% |
 | `Cars` | **87** | 5.7% |
-| `Animals` | **85** | 5.6% |
+| `Animals` | **85** | 5.5% |
 | `Games` | **73** | 4.8% |
 | `Space` | **56** | 3.7% |
-| `City` | **19** | 1.3% |
+| `City` | **19** | 1.2% |
 | `Live` | **10** | 0.7% |
 | `Cyberpunk` | **9** | 0.6% |
 | `Images` | **3** | 0.2% |
