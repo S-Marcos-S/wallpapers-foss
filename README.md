@@ -41,7 +41,7 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 22/12/2026 às 09:33 (Horário de Brasília) (`2026-12-22 12:33 UTC`)
+> **Última atualização:** 22/12/2026 às 11:36 (Horário de Brasília) (`2026-12-22 14:36 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
@@ -51,13 +51,15 @@ Coleção de papéis de parede projetados para celulares.
 | **Wallpapers Curados no Aplicativo** | **1532** | **7.4%** `█░░░░░░░░░░░░░░░░░░░` |
 | **Restantes para Curadoria** | **19201** | Fila de expansão e curadoria contínua |
 
-### Armazenamento e Consumo em Disco
+### Armazenamento e Consumo em Disco (2 Repositórios)
 
-| Diretório / Recurso | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
+| Diretório / Repositório | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
 | :--- | :---: | :---: | :---: |
 | **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **4.245 GB** | 4347.2 MB | 1540 |
 | **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.058 GB** | 59.3 MB | 1555 |
-| **Total do Repositório** | **4.312 GB** | **4415.2 MB** | 3197 |
+| Repositório Principal ([`S-Marcos-S/wallpapers-foss`](https://github.com/S-Marcos-S/wallpapers-foss)) | **4.312 GB** | 4415.2 MB | 3197 |
+| Repositório de Expansão ([`S-Marcos-S/Wallpapers-`](https://github.com/S-Marcos-S/Wallpapers-)) | **0.000 GB** | 0.0 MB | 5 |
+| **Total Combinado (2 Repositórios)** | **4.312 GB** | **4415.2 MB** | **3202** |
 
 ### Status das Descrições e Classificação por IA
 
