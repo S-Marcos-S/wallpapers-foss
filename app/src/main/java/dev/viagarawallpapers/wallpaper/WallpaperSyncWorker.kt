@@ -66,27 +66,40 @@ class WallpaperSyncWorker(
     }
 
     private fun fetchRemoteNotification(): WallpaperNotificationInfo? {
+        val candidates = WallpaperRepository.REMOTE_SOURCES.mapNotNull { source ->
+            fetchSingleNotification(source.notificationUrl)
+        }
+        return WallpaperRepository.selectLatestNotification(candidates)
+    }
+
+    private fun fetchSingleNotification(notificationUrl: String): WallpaperNotificationInfo? {
         return runCatching {
-            val urlWithBuster = "$REMOTE_NOTIFICATION_URL?t=${System.currentTimeMillis()}"
+            val urlWithBuster = "$notificationUrl?t=${System.currentTimeMillis()}"
             val conn = (URL(urlWithBuster).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 6000
                 readTimeout = 6000
                 requestMethod = "GET"
+                instanceFollowRedirects = true
                 setRequestProperty("Cache-Control", "no-cache")
                 setRequestProperty("Pragma", "no-cache")
+                setRequestProperty("User-Agent", "WallpapersFOSS")
             }
-            if (conn.responseCode == 200) {
-                val text = conn.inputStream.bufferedReader().use { it.readText() }
-                WallpaperNotificationManager.parseNotificationJson(text)
-            } else null
+            try {
+                if (conn.responseCode == 200) {
+                    val text = conn.inputStream.bufferedReader().use { it.readText() }
+                    WallpaperNotificationManager.parseNotificationJson(text)
+                } else {
+                    null
+                }
+            } finally {
+                conn.disconnect()
+            }
         }.getOrNull()
     }
 
     companion object {
         private const val TAG = "WallpaperSyncWorker"
         const val WORK_NAME = "dev.viagarawallpapers.wallpaper.sync_worker"
-        private const val REMOTE_NOTIFICATION_URL =
-            "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers/notification.json"
 
         /**
          * Enqueues periodic sync with battery and network friendly constraints.

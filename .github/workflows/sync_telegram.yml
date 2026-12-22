@@ -31,10 +31,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Verify storage repository token
+        env:
+          WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+        run: |
+          if [ -z "$WALLPAPERS_REPO_TOKEN" ]; then
+            echo "::error::Missing WALLPAPERS_REPO_TOKEN secret. Add a Fine-Grained PAT with Contents Read/Write on S-Marcos-S/Wallpapers-."
+            exit 1
+          fi
+
+      - name: Checkout wallpapers-foss (sparse)
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          sparse-checkout: |
+            scripts
+            wallpapers/catalog.json
+            README.md
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout overflow storage repository
+        uses: actions/checkout@v4
+        with:
+          repository: S-Marcos-S/Wallpapers-
+          ref: main
+          path: storage_repo
+          token: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -60,6 +82,8 @@ jobs:
           ENABLE_FALLBACK_BACKFILL: ${{ inputs.enable_fallback != false }}
           WALLPAPERS_CDN_URL: ${{ secrets.WALLPAPERS_CDN_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/sync_telegram.py
 
@@ -67,29 +91,46 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           MAX_CLASSIFY_PER_RUN: ${{ inputs.max_classify || '30' }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/classify_with_gemini.py
 
       - name: Update statistics in README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/wallpaper_stats.py
 
-      - name: Commit and push new wallpapers
+      - name: Commit and push new wallpapers to overflow storage repository
+        run: |
+          cd storage_repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          rm -rf wallpapers/staging wallpapers/.newly_added_ids.json 2>/dev/null || true
+
+          if [ -n "$(git status --porcelain wallpapers/)" ]; then
+            git add wallpapers/
+            git commit -m "chore(wallpapers): auto-sync curated wallpapers [skip ci]"
+            git pull --rebase --autostash origin main
+            git push origin main
+            echo "Successfully updated S-Marcos-S/Wallpapers- catalog."
+          else
+            echo "No new wallpapers to commit in storage repository."
+          fi
+
+      - name: Commit and push updated README stats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Clean up any staging temporary directory
-          rm -rf wallpapers/staging 2>/dev/null || true
-
-          if [ -n "$(git status --porcelain README.md wallpapers/full/ wallpapers/thumbnails/ wallpapers/catalog.json wallpapers/notification.json)" ]; then
-            git add README.md wallpapers/full/ wallpapers/thumbnails/ wallpapers/catalog.json wallpapers/notification.json
-            git commit -m "chore(wallpapers): auto-sync curated wallpapers and update README stats [skip ci]"
-            # Ensure working tree is clean of any unstaged noise before rebase
-            git checkout -- . 2>/dev/null || git restore . 2>/dev/null || true
+          if [ -n "$(git status --porcelain README.md)" ]; then
+            git add README.md
+            git commit -m "docs(stats): update README wallpaper stats [skip ci]"
             git pull --rebase --autostash origin main
             git push origin main
-            echo "Successfully updated wallpapers catalog."
-          else
-            echo "No new wallpapers to commit."
           fi

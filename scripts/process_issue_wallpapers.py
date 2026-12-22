@@ -37,14 +37,16 @@ try:
 except ImportError:
     requests = None
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WALLPAPERS_DIR = os.path.join(BASE_DIR, "wallpapers")
-FULL_DIR = os.path.join(WALLPAPERS_DIR, "full")
-THUMB_DIR = os.path.join(WALLPAPERS_DIR, "thumbnails")
-CATALOG_PATH = os.path.join(WALLPAPERS_DIR, "catalog.json")
+import storage_config
+
+BASE_DIR = storage_config.REPO_ROOT
+WALLPAPERS_DIR = storage_config.get_wallpapers_dir()
+FULL_DIR = storage_config.get_full_dir()
+THUMB_DIR = storage_config.get_thumb_dir()
+CATALOG_PATH = storage_config.get_catalog_path()
 SUMMARY_PATH = os.path.join(BASE_DIR, "issue_summary.md")
 
-RAW_BASE_URL = "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers"
+RAW_BASE_URL = storage_config.get_raw_base_url()
 
 os.makedirs(FULL_DIR, exist_ok=True)
 os.makedirs(THUMB_DIR, exist_ok=True)
@@ -348,8 +350,10 @@ def main():
         catalog = {"version": 1, "categories": [], "wallpapers": []}
 
     existing_wallpapers = catalog.get("wallpapers", [])
-    existing_ids = {w["id"] for w in existing_wallpapers}
-    existing_hashes = {w.get("content_hash") for w in existing_wallpapers if w.get("content_hash")}
+    legacy_wallpapers = storage_config.load_legacy_wallpapers()
+    all_known_wallpapers = existing_wallpapers + legacy_wallpapers
+    existing_ids = {w["id"] for w in all_known_wallpapers}
+    existing_hashes = {w.get("content_hash") for w in all_known_wallpapers if w.get("content_hash")}
 
     added_items: List[Dict[str, Any]] = []
     skipped_duplicates: List[str] = []
@@ -434,7 +438,7 @@ def main():
 
     # Save newly added IDs for downstream classifier & notification generation
     if added_items:
-        tmp_path = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+        tmp_path = os.path.join(WALLPAPERS_DIR, ".newly_added_ids.json")
         try:
             with open(tmp_path, "w", encoding="utf-8") as f:
                 json.dump([it["id"] for it in added_items], f)

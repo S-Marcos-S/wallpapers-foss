@@ -53,13 +53,15 @@ FALLBACK_BACKFILL_COUNT = int(os.environ.get("FALLBACK_BACKFILL_COUNT", "15"))
 ENABLE_FALLBACK_BACKFILL = os.environ.get("ENABLE_FALLBACK_BACKFILL", "true").lower() in ("true", "1", "yes", "y")
 HISTORICAL_SCAN_LIMIT = int(os.environ.get("HISTORICAL_SCAN_LIMIT", "3000"))
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WALLPAPERS_DIR = os.path.join(BASE_DIR, "wallpapers")
-FULL_DIR = os.path.join(WALLPAPERS_DIR, "full")
-THUMB_DIR = os.path.join(WALLPAPERS_DIR, "thumbnails")
-CATALOG_PATH = os.path.join(WALLPAPERS_DIR, "catalog.json")
+import storage_config
 
-RAW_BASE_URL = "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers"
+BASE_DIR = storage_config.REPO_ROOT
+WALLPAPERS_DIR = storage_config.get_wallpapers_dir()
+FULL_DIR = storage_config.get_full_dir()
+THUMB_DIR = storage_config.get_thumb_dir()
+CATALOG_PATH = storage_config.get_catalog_path()
+
+RAW_BASE_URL = storage_config.get_raw_base_url()
 
 os.makedirs(FULL_DIR, exist_ok=True)
 os.makedirs(THUMB_DIR, exist_ok=True)
@@ -416,23 +418,29 @@ async def main():
         print(f"Populated content_hash for {populated} existing wallpapers.")
 
     existing_wallpapers = catalog.get("wallpapers", [])
-    existing_ids: Set[str] = {w["id"] for w in existing_wallpapers}
-    existing_hashes: Set[str] = {w.get("content_hash") for w in existing_wallpapers if w.get("content_hash")}
+    legacy_wallpapers = storage_config.load_legacy_wallpapers()
+    all_known_wallpapers = existing_wallpapers + legacy_wallpapers
+    existing_ids: Set[str] = {w["id"] for w in all_known_wallpapers}
+    existing_hashes: Set[str] = {w.get("content_hash") for w in all_known_wallpapers if w.get("content_hash")}
     existing_dhashes: Set[int] = {
         int(w["visual_hash"], 16)
-        for w in existing_wallpapers
+        for w in all_known_wallpapers
         if w.get("visual_hash")
     }
     recent_items: List[Dict[str, Any]] = []
 
     numeric_ids = [
         int(w["id"][3:])
-        for w in existing_wallpapers
+        for w in all_known_wallpapers
         if w.get("id", "").startswith("tg_") and w.get("id", "")[3:].isdigit()
     ]
     min_catalog_id = min(numeric_ids) if numeric_ids else None
 
-    print(f"Catalog loaded: {len(existing_wallpapers)} wallpapers ({len(existing_hashes)} content hashes, {len(existing_dhashes)} visual hashes).")
+    print(
+        f"Catalog loaded ({storage_config.get_storage_repo_slug()}): "
+        f"{len(existing_wallpapers)} active + {len(legacy_wallpapers)} legacy wallpapers "
+        f"({len(existing_hashes)} content hashes, {len(existing_dhashes)} visual hashes)."
+    )
     if min_catalog_id:
         print(f"Oldest wallpaper in catalog: #tg_{min_catalog_id}")
 
@@ -464,7 +472,7 @@ async def main():
 
     # 2. Historical fallback backfill (when no new wallpapers were posted)
     if not new_items and ENABLE_FALLBACK_BACKFILL:
-        cursor_id = catalog.get("backfill_cursor_id") or min_catalog_id
+        cursor_id = catalog.get("backfill_cursor_id") or storage_config.load_legacy_backfill_cursor() or min_catalog_id
         if cursor_id and cursor_id > 1:
             print(f"\n[Fase 2 - Fallback Histórico] Nenhum papel novo encontrado recentemente.")
             print(f"Iniciando busca no histórico do canal anterior à mensagem #{cursor_id}...")
@@ -506,7 +514,7 @@ async def main():
 
     # Write newly added IDs to temporary file for downstream classifiers
     new_ids = [item["id"] for item in new_items]
-    tmp_path = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+    tmp_path = os.path.join(WALLPAPERS_DIR, ".newly_added_ids.json")
     try:
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(new_ids, f)

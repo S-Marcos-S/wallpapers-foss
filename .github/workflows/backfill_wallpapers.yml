@@ -33,10 +33,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Verify storage repository token
+        env:
+          WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+        run: |
+          if [ -z "$WALLPAPERS_REPO_TOKEN" ]; then
+            echo "::error::Missing WALLPAPERS_REPO_TOKEN secret. Add a Fine-Grained PAT with Contents Read/Write on S-Marcos-S/Wallpapers-."
+            exit 1
+          fi
+
+      - name: Checkout wallpapers-foss (sparse)
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          sparse-checkout: |
+            scripts
+            wallpapers/catalog.json
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout overflow storage repository
+        uses: actions/checkout@v4
+        with:
+          repository: S-Marcos-S/Wallpapers-
+          ref: main
+          path: storage_repo
+          token: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -62,6 +83,8 @@ jobs:
           TELEGRAM_STRING_SESSION: ${{ secrets.TELEGRAM_STRING_SESSION }}
           BACKFILL_COUNT: ${{ inputs.count }}
           SKIP_TODAY: ${{ inputs.skip_today }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/backfill_telegram.py
 
@@ -71,22 +94,27 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLASSIFY_PROVIDER: ${{ inputs.ai_classifier }}
           MAX_CLASSIFY_PER_RUN: ${{ inputs.count }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/classify_wallpapers.py
 
-      - name: Commit and push backfilled wallpapers
+      - name: Commit and push backfilled wallpapers to overflow storage repository
         env:
           BACKFILL_COUNT: ${{ inputs.count }}
         run: |
+          cd storage_repo
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          rm -f wallpapers/.newly_added_ids.json 2>/dev/null || true
 
           if [ -n "$(git status --porcelain wallpapers/)" ]; then
             git add wallpapers/
             git commit -m "chore(wallpapers): backfill ${BACKFILL_COUNT} historical wallpapers [skip ci]"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin main
-            echo "Successfully committed and pushed backfilled wallpapers."
+            echo "Successfully committed and pushed backfilled wallpapers to S-Marcos-S/Wallpapers-."
           else
             echo "No new wallpapers to commit."
           fi

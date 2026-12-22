@@ -133,10 +133,32 @@ jobs:
       github.event_name == 'workflow_dispatch'
 
     steps:
-      - name: Checkout repository
+      - name: Verify storage repository token
+        env:
+          WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+        run: |
+          if [ -z "$WALLPAPERS_REPO_TOKEN" ]; then
+            echo "::error::Missing WALLPAPERS_REPO_TOKEN secret. Add a Fine-Grained PAT with Contents Read/Write on S-Marcos-S/Wallpapers-."
+            exit 1
+          fi
+
+      - name: Checkout wallpapers-foss (sparse)
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          sparse-checkout: |
+            scripts
+            wallpapers/catalog.json
+            README.md
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout overflow storage repository
+        uses: actions/checkout@v4
+        with:
+          repository: S-Marcos-S/Wallpapers-
+          ref: main
+          path: storage_repo
+          token: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -153,7 +175,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pillow opencv-python-headless requests
 
-      - name: Obter dados da Issue
+      - name: Fetch Issue Data
         id: context
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -168,40 +190,47 @@ jobs:
           fi
           echo "issue_number=$ISSUE_NUM" >> $GITHUB_OUTPUT
 
-          # Fetch full issue data via GitHub API
           gh api "repos/${{ github.repository }}/issues/${ISSUE_NUM}" > issue_data.json
-          
-          # Reage com olhos 👀 para indicar que o processamento começou
           gh api "repos/${{ github.repository }}/issues/${ISSUE_NUM}/reactions" -f content="eyes" || true
 
-      - name: Baixar imagens e registrar no catálogo
+      - name: Download images and register in overflow catalog
         id: process_wallpapers
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ steps.context.outputs.issue_number }}
           ISSUE_DATA_FILE: "issue_data.json"
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/process_issue_wallpapers.py
 
-      - name: Classificar novos papéis de parede com Gemini AI
+      - name: Classify new wallpapers with Gemini AI
         if: steps.process_wallpapers.outputs.new_count > 0
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/classify_with_gemini.py
 
-      - name: Atualizar Estatísticas do Repositório no README
+      - name: Update repository statistics in README
         if: steps.process_wallpapers.outputs.new_count > 0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
           python scripts/wallpaper_stats.py
 
-      - name: Commit e Push dos Novos Arquivos (Resiliente a Conflitos)
+      - name: Commit and push new files (conflict-resilient)
         if: steps.process_wallpapers.outputs.new_count > 0
         env:
           ISSUE_NUM: ${{ steps.context.outputs.issue_number }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
         run: |
+          rm -f storage_repo/wallpapers/.newly_added_ids.json 2>/dev/null || true
           python scripts/safe_git_push.py
 
       - name: Comentar e Fechar a Issue

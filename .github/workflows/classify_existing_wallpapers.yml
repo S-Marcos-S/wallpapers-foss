@@ -35,10 +35,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout wallpapers-foss (sparse)
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          sparse-checkout: |
+            scripts
+            wallpapers/catalog.json
+            wallpapers/notification.json
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout overflow storage repository
+        if: ${{ secrets.WALLPAPERS_REPO_TOKEN != '' }}
+        uses: actions/checkout@v4
+        with:
+          repository: S-Marcos-S/Wallpapers-
+          ref: main
+          path: storage_repo
+          token: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -52,7 +66,19 @@ jobs:
           # Install lightweight CPU-only PyTorch & Torchvision for offline Simple AI
           pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu || echo "Torch installation skipped or failed, fallback to PIL heuristics."
 
-      - name: Run classification on existing wallpapers
+      - name: Classify overflow storage wallpapers
+        if: ${{ secrets.WALLPAPERS_REPO_TOKEN != '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLASSIFY_PROVIDER: ${{ inputs.ai_classifier || 'both_with_fallback' }}
+          MAX_CLASSIFY_PER_RUN: ${{ inputs.batch_size || '50' }}
+          UPGRADE_SIMPLE_AI: ${{ github.event_name == 'schedule' || inputs.upgrade_simple != false }}
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
+        run: |
+          python scripts/classify_wallpapers.py
+
+      - name: Classify legacy wallpapers-foss catalog
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLASSIFY_PROVIDER: ${{ inputs.ai_classifier || 'both_with_fallback' }}
@@ -61,7 +87,24 @@ jobs:
         run: |
           python scripts/classify_wallpapers.py
 
-      - name: Commit and push updated catalog
+      - name: Commit and push updated overflow catalog
+        if: ${{ secrets.WALLPAPERS_REPO_TOKEN != '' }}
+        env:
+          BATCH_SIZE: ${{ inputs.batch_size || '50' }}
+        run: |
+          cd storage_repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$(git status --porcelain wallpapers/catalog.json wallpapers/notification.json)" ]; then
+            git add wallpapers/catalog.json wallpapers/notification.json
+            git commit -m "chore(catalog): auto-classify ${BATCH_SIZE} wallpapers by Gemini AI [skip ci]"
+            git pull --rebase --autostash origin main
+            git push origin main
+            echo "Successfully pushed updated overflow catalog."
+          fi
+
+      - name: Commit and push updated legacy catalog
         env:
           BATCH_SIZE: ${{ inputs.batch_size || '50' }}
         run: |
@@ -71,9 +114,9 @@ jobs:
           if [ -n "$(git status --porcelain wallpapers/catalog.json wallpapers/notification.json)" ]; then
             git add wallpapers/catalog.json wallpapers/notification.json
             git commit -m "chore(catalog): auto-classify ${BATCH_SIZE} wallpapers by Gemini AI [skip ci]"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin main
-            echo "Successfully committed and pushed updated catalog."
+            echo "Successfully pushed updated legacy catalog."
           else
-            echo "No changes detected in catalog.json."
+            echo "No changes detected in legacy catalog.json."
           fi

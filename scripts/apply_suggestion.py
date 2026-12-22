@@ -3,6 +3,8 @@ import os
 import re
 import sys
 
+import storage_config
+
 
 def main():
     issue_body = os.environ.get("ISSUE_BODY", "")
@@ -30,23 +32,28 @@ def main():
         print("Error: 'id' field is missing in JSON.")
         sys.exit(1)
 
-    catalog_path = "wallpapers/catalog.json"
-    if not os.path.exists(catalog_path):
-        print(f"Error: {catalog_path} not found.")
+    catalog_paths = storage_config.get_all_catalog_paths()
+    if not catalog_paths:
+        print("Error: No catalog.json files found.")
         sys.exit(1)
 
-    with open(catalog_path, "r", encoding="utf-8") as f:
-        catalog = json.load(f)
-
-    wallpapers = catalog.get("wallpapers", [])
+    target_catalog_path = None
+    catalog = None
     target = None
-    for item in wallpapers:
-        if item.get("id") == wallpaper_id:
-            target = item
+    for candidate_path in catalog_paths:
+        with open(candidate_path, "r", encoding="utf-8") as f:
+            candidate_catalog = json.load(f)
+        for item in candidate_catalog.get("wallpapers", []):
+            if item.get("id") == wallpaper_id:
+                target_catalog_path = candidate_path
+                catalog = candidate_catalog
+                target = item
+                break
+        if target is not None:
             break
 
-    if not target:
-        print(f"Error: Wallpaper '{wallpaper_id}' not found in catalog.")
+    if not target or not target_catalog_path or catalog is None:
+        print(f"Error: Wallpaper '{wallpaper_id}' not found in any catalog.")
         sys.exit(1)
 
     # Update name if provided
@@ -72,11 +79,11 @@ def main():
     target["classified_by"] = "manual"
     target["custom_classified"] = True
 
-    with open(catalog_path, "w", encoding="utf-8") as f:
+    with open(target_catalog_path, "w", encoding="utf-8") as f:
         json.dump(catalog, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
-    print(f"Successfully applied suggestions for wallpaper {wallpaper_id}!")
+    print(f"Successfully applied suggestions for wallpaper {wallpaper_id} in {target_catalog_path}!")
 
 
 if __name__ == "__main__":

@@ -40,13 +40,15 @@ SKIP_TODAY = SKIP_TODAY_RAW in ("true", "1", "yes", "y")
 PREPEND_BACKFILLED_RAW = os.environ.get("PREPEND_BACKFILLED", "true").lower()
 PREPEND_BACKFILLED = PREPEND_BACKFILLED_RAW in ("true", "1", "yes", "y")
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WALLPAPERS_DIR = os.path.join(BASE_DIR, "wallpapers")
-FULL_DIR = os.path.join(WALLPAPERS_DIR, "full")
-THUMB_DIR = os.path.join(WALLPAPERS_DIR, "thumbnails")
-CATALOG_PATH = os.path.join(WALLPAPERS_DIR, "catalog.json")
+import storage_config
 
-RAW_BASE_URL = "https://raw.githubusercontent.com/S-Marcos-S/wallpapers-foss/main/wallpapers"
+BASE_DIR = storage_config.REPO_ROOT
+WALLPAPERS_DIR = storage_config.get_wallpapers_dir()
+FULL_DIR = storage_config.get_full_dir()
+THUMB_DIR = storage_config.get_thumb_dir()
+CATALOG_PATH = storage_config.get_catalog_path()
+
+RAW_BASE_URL = storage_config.get_raw_base_url()
 
 os.makedirs(FULL_DIR, exist_ok=True)
 os.makedirs(THUMB_DIR, exist_ok=True)
@@ -184,24 +186,29 @@ async def main():
         print(f"Populated content_hash for {populated} existing wallpapers.")
 
     existing_wallpapers = catalog.get("wallpapers", [])
-    existing_ids: Set[str] = {w["id"] for w in existing_wallpapers}
-    existing_hashes: Set[str] = {w.get("content_hash") for w in existing_wallpapers if w.get("content_hash")}
+    legacy_wallpapers = storage_config.load_legacy_wallpapers()
+    all_known_wallpapers = existing_wallpapers + legacy_wallpapers
+    existing_ids: Set[str] = {w["id"] for w in all_known_wallpapers}
+    existing_hashes: Set[str] = {w.get("content_hash") for w in all_known_wallpapers if w.get("content_hash")}
     existing_dhashes: Set[int] = {
         int(w["visual_hash"], 16)
-        for w in existing_wallpapers
+        for w in all_known_wallpapers
         if w.get("visual_hash")
     }
     recent_items: List[Dict[str, Any]] = []
 
     numeric_ids = [
         int(w["id"][3:])
-        for w in existing_wallpapers
+        for w in all_known_wallpapers
         if w.get("id", "").startswith("tg_") and w.get("id", "")[3:].isdigit()
     ]
     min_catalog_id = min(numeric_ids) if numeric_ids else None
-    cursor_id = catalog.get("backfill_cursor_id") or min_catalog_id
+    cursor_id = catalog.get("backfill_cursor_id") or storage_config.load_legacy_backfill_cursor() or min_catalog_id
 
-    print(f"Current catalog size: {len(existing_wallpapers)} wallpapers ({len(existing_hashes)} hashes)")
+    print(
+        f"Current catalog size ({storage_config.get_storage_repo_slug()}): "
+        f"{len(existing_wallpapers)} active + {len(legacy_wallpapers)} legacy wallpapers ({len(existing_hashes)} hashes)"
+    )
     if cursor_id:
         print(f"Starting backfill offset at message #{cursor_id}")
 
@@ -433,7 +440,7 @@ async def main():
 
     # Save newly added item IDs for priority classification
     new_ids = [item["id"] for item in new_items]
-    tmp_path = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+    tmp_path = os.path.join(WALLPAPERS_DIR, ".newly_added_ids.json")
     try:
         with open(tmp_path, "w", encoding="utf-8") as f:
             json.dump(new_ids, f)

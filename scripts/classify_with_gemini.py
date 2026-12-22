@@ -26,11 +26,14 @@ try:
 except ImportError:
     HAS_PIL = False
 
+import storage_config
+
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_PATH = os.path.join(BASE_DIR, "wallpapers", "catalog.json")
-THUMB_DIR = os.path.join(BASE_DIR, "wallpapers", "thumbnails")
-NOTIFICATION_PATH = os.path.join(BASE_DIR, "wallpapers", "notification.json")
+BASE_DIR = storage_config.REPO_ROOT
+WALLPAPERS_DIR = storage_config.get_wallpapers_dir()
+CATALOG_PATH = storage_config.get_catalog_path()
+THUMB_DIR = storage_config.get_thumb_dir()
+NOTIFICATION_PATH = storage_config.get_notification_path()
 
 STANDARD_CATEGORIES = [
     {"id": "all", "label": "Todos"},
@@ -578,7 +581,7 @@ def main():
     print(f"Loaded {len(wallpapers)} wallpapers from catalog.")
 
     # Consume newly added IDs from upstream sync/issue scripts so notifications reflect real new drops
-    new_ids_file = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+    new_ids_file = os.path.join(WALLPAPERS_DIR, ".newly_added_ids.json")
     newly_added_ids_list: List[str] = []
     if os.path.exists(new_ids_file):
         try:

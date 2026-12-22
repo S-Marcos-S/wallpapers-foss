@@ -13,15 +13,20 @@ import time
 import subprocess
 from typing import List, Dict, Any, Optional
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_PATH = os.path.join(BASE_DIR, "wallpapers", "catalog.json")
+import storage_config
+
+BASE_DIR = storage_config.REPO_ROOT
+STORAGE_ROOT = storage_config.get_storage_root()
+STORAGE_BRANCH = storage_config.get_storage_branch()
+CATALOG_PATH = storage_config.get_catalog_path()
 README_PATH = os.path.join(BASE_DIR, "README.md")
 
 
-def run(cmd: str, check: bool = True) -> subprocess.CompletedProcess:
-    """Run a shell command."""
-    print(f"[Git] $ {cmd}")
-    res = subprocess.run(cmd, shell=True, cwd=BASE_DIR, text=True, capture_output=True)
+def run(cmd: str, check: bool = True, cwd: Optional[str] = None) -> subprocess.CompletedProcess:
+    """Run a shell command in the requested repository directory."""
+    target_cwd = cwd or STORAGE_ROOT
+    print(f"[Git ({os.path.basename(target_cwd)})] $ {cmd}")
+    res = subprocess.run(cmd, shell=True, cwd=target_cwd, text=True, capture_output=True)
     if res.stdout:
         print(res.stdout.strip())
     if res.stderr and res.returncode != 0:
@@ -76,6 +81,21 @@ def merge_items_into_catalog(new_items: List[Dict[str, Any]]) -> bool:
         return False
 
 
+def push_readme_update(issue_number: str):
+    """Pushes updated README.md stats in the main wallpapers-foss repository when using external storage."""
+    if not storage_config.is_external_storage():
+        return
+    run('git config user.name "github-actions[bot]"', cwd=BASE_DIR)
+    run('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', cwd=BASE_DIR)
+    status = run("git status --porcelain README.md", cwd=BASE_DIR).stdout.strip()
+    if not status:
+        return
+    run("git add README.md", cwd=BASE_DIR)
+    run(f'git commit -m "docs(stats): update README after issue #{issue_number} [skip ci]"', cwd=BASE_DIR, check=False)
+    run("git pull --rebase origin main", cwd=BASE_DIR, check=False)
+    run("git push origin main", cwd=BASE_DIR, check=False)
+
+
 def main():
     issue_number = os.environ.get("ISSUE_NUM", "").strip() or os.environ.get("ISSUE_NUMBER", "").strip()
     if not issue_number:
@@ -83,52 +103,56 @@ def main():
         sys.exit(1)
 
     max_retries = int(os.environ.get("MAX_RETRIES", "5"))
+    external_storage = storage_config.is_external_storage()
 
-    # Configure bot identity
+    # Configure bot identity on storage repository
     run('git config user.name "github-actions[bot]"')
     run('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"')
 
     new_items = extract_new_issue_items(issue_number)
-    print(f"[Git] Found {len(new_items)} items for Issue #{issue_number} in local catalog.")
+    print(f"[Git] Found {len(new_items)} items for Issue #{issue_number} in {storage_config.get_storage_repo_slug()}.")
+
+    stage_paths = "wallpapers/" if external_storage else "wallpapers/ README.md"
 
     for attempt in range(1, max_retries + 1):
-        print(f"\n--- Commit & Push Attempt {attempt}/{max_retries} ---")
+        print(f"\n--- Commit & Push Attempt {attempt}/{max_retries} ({storage_config.get_storage_repo_slug()}) ---")
         try:
             # 1. Fetch remote origin
-            run("git fetch origin main")
+            run(f"git fetch origin {STORAGE_BRANCH}")
 
-            # 2. Check if remote origin/main has advanced
-            remote_rev = run("git rev-parse origin/main").stdout.strip()
+            # 2. Check if remote origin has advanced
+            remote_rev = run(f"git rev-parse origin/{STORAGE_BRANCH}").stdout.strip()
             head_rev = run("git rev-parse HEAD").stdout.strip()
 
             if remote_rev != head_rev:
                 print(f"[Git] Remote is ahead ({remote_rev[:7]} vs {head_rev[:7]}). Harmonizing catalog with remote...")
-                # Reset catalog.json and README to remote state
-                run("git checkout origin/main -- wallpapers/catalog.json wallpapers/notification.json README.md", check=False)
-                # Re-merge our new issue items cleanly in Python
+                checkout_files = "wallpapers/catalog.json wallpapers/notification.json"
+                if not external_storage:
+                    checkout_files += " README.md"
+                run(f"git checkout origin/{STORAGE_BRANCH} -- {checkout_files}", check=False)
                 merge_items_into_catalog(new_items)
-                # Recalculate stats
-                run("python scripts/wallpaper_stats.py", check=False)
+                run("python scripts/wallpaper_stats.py", cwd=BASE_DIR, check=False)
 
             # 3. Check if there are changes to commit
-            status = run("git status --porcelain wallpapers/ README.md").stdout.strip()
+            status = run(f"git status --porcelain {stage_paths}").stdout.strip()
             if not status:
                 print("[Git] No changes detected to commit. Everything is already up to date.")
+                push_readme_update(issue_number)
                 sys.exit(0)
 
             # 4. Stage and commit
-            run("git add wallpapers/ README.md")
+            run(f"git add {stage_paths}")
             commit_msg = f"feat(wallpapers): add wallpapers from issue #{issue_number} [skip ci]"
             run(f'git commit -m "{commit_msg}"')
 
             # 5. Push
-            push_res = run("git push origin main", check=False)
+            push_res = run(f"git push origin {STORAGE_BRANCH}", check=False)
             if push_res.returncode == 0:
                 print(f"🎉 Successfully committed and pushed wallpapers from issue #{issue_number}!")
+                push_readme_update(issue_number)
                 sys.exit(0)
 
             print(f"[Git] Push rejected on attempt {attempt}. Retrying in 2 seconds...")
-            # Reset the commit to try again with fresh remote
             run("git reset --soft HEAD~1", check=False)
             time.sleep(2.0)
 

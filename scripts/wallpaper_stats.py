@@ -17,23 +17,77 @@ import urllib.error
 from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Tuple, Optional
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import storage_config
+
+BASE_DIR = storage_config.REPO_ROOT
 CATALOG_PATH = os.path.join(BASE_DIR, "wallpapers", "catalog.json")
 README_PATH = os.path.join(BASE_DIR, "README.md")
 FULL_DIR = os.path.join(BASE_DIR, "wallpapers", "full")
 THUMB_DIR = os.path.join(BASE_DIR, "wallpapers", "thumbnails")
 
-DEFAULT_REPO = os.environ.get("GITHUB_REPOSITORY", "S-Marcos-S/viagara-wallpapers")
+DEFAULT_REPO = os.environ.get("GITHUB_REPOSITORY", "S-Marcos-S/wallpapers-foss")
 DEFAULT_BRANCH = os.environ.get("GITHUB_REF_NAME", "main")
+EXTRA_STORAGE_REPOS = [
+    r.strip()
+    for r in os.environ.get("EXTRA_STORAGE_REPOS", "S-Marcos-S/Wallpapers-").split(",")
+    if r.strip() and r.strip().lower() != DEFAULT_REPO.lower()
+]
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+WALLPAPERS_REPO_TOKEN = os.environ.get("WALLPAPERS_REPO_TOKEN", "")
+
+
+def _fetch_remote_catalog_json(repo: str, branch: str = "main") -> Optional[Dict[str, Any]]:
+    url = f"https://raw.githubusercontent.com/{repo}/{branch}/wallpapers/catalog.json"
+    req = urllib.request.Request(url, headers={"User-Agent": "Wallpapers-FOSS-Stats"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return json.loads(resp.read().decode("utf-8-sig"))
+    except Exception as e:
+        print(f"Notice: Could not fetch remote catalog from {repo} ({e}).")
+        return None
 
 
 def load_catalog() -> Dict[str, Any]:
-    if not os.path.exists(CATALOG_PATH):
+    """Loads and merges wallpapers across the active overflow catalog and legacy catalog."""
+    catalog_paths = storage_config.get_all_catalog_paths()
+    if not catalog_paths:
         print(f"Error: Catalog not found at {CATALOG_PATH}")
         sys.exit(1)
-    with open(CATALOG_PATH, "r", encoding="utf-8-sig") as f:
-        return json.load(f)
+
+    merged_wallpapers = []
+    seen_ids = set()
+    telegram_hd_total = None
+
+    for path in catalog_paths:
+        with open(path, "r", encoding="utf-8-sig") as f:
+            data = json.load(f)
+        if telegram_hd_total is None and data.get("telegram_hd_total"):
+            telegram_hd_total = data.get("telegram_hd_total")
+        for w in data.get("wallpapers", []):
+            wid = w.get("id")
+            if wid and wid not in seen_ids:
+                seen_ids.add(wid)
+                merged_wallpapers.append(w)
+
+    # When running standalone (e.g. daily_stats.yml without storage_repo checked out),
+    # also merge items from EXTRA_STORAGE_REPOS over HTTPS.
+    if not storage_config.is_external_storage():
+        for extra_repo in EXTRA_STORAGE_REPOS:
+            remote_data = _fetch_remote_catalog_json(extra_repo, DEFAULT_BRANCH)
+            if not remote_data:
+                continue
+            if telegram_hd_total is None and remote_data.get("telegram_hd_total"):
+                telegram_hd_total = remote_data.get("telegram_hd_total")
+            for w in remote_data.get("wallpapers", []):
+                wid = w.get("id")
+                if wid and wid not in seen_ids:
+                    seen_ids.add(wid)
+                    merged_wallpapers.append(w)
+
+    result: Dict[str, Any] = {"wallpapers": merged_wallpapers}
+    if telegram_hd_total is not None:
+        result["telegram_hd_total"] = telegram_hd_total
+    return result
 
 
 def calculate_local_dir_size(path: str) -> Tuple[int, int]:
@@ -53,7 +107,7 @@ def calculate_local_dir_size(path: str) -> Tuple[int, int]:
     return total_bytes, count
 
 
-def fetch_sizes_from_github_api(repo: str, branch: str = "main") -> Dict[str, Any]:
+def fetch_sizes_from_github_api(repo: str, branch: str = "main", token: str = "") -> Dict[str, Any]:
     """
     Fetches exact blob sizes recursively from GitHub Git Trees API in 1 request.
     Works perfectly even with sparse checkout or shallow clones!
@@ -63,8 +117,9 @@ def fetch_sizes_from_github_api(repo: str, branch: str = "main") -> Dict[str, An
         "User-Agent": "Wallpapers-FOSS-Stats",
         "Accept": "application/vnd.github.v3+json",
     }
-    if GITHUB_TOKEN:
-        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+    effective_token = token or GITHUB_TOKEN
+    if effective_token:
+        headers["Authorization"] = f"Bearer {effective_token}"
 
     req = urllib.request.Request(url, headers=headers)
     try:
@@ -105,24 +160,42 @@ def fetch_sizes_from_github_api(repo: str, branch: str = "main") -> Dict[str, An
 
 
 def get_storage_stats(catalog: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    # 1. Prefer GitHub API for exact repository blob storage calculation
-    api_stats = fetch_sizes_from_github_api(DEFAULT_REPO, DEFAULT_BRANCH)
-    if api_stats and api_stats.get("full_count", 0) > 0:
-        return api_stats
+    # 1. Prefer GitHub API for exact repository blob storage across primary + overflow repos
+    combined = {
+        "full_bytes": 0,
+        "full_count": 0,
+        "thumb_bytes": 0,
+        "thumb_count": 0,
+        "total_bytes": 0,
+        "total_count": 0,
+    }
+    repos_to_query = [(DEFAULT_REPO, GITHUB_TOKEN)] + [
+        (extra_repo, WALLPAPERS_REPO_TOKEN or GITHUB_TOKEN) for extra_repo in EXTRA_STORAGE_REPOS
+    ]
+    any_api_success = False
+    for repo_slug, token in repos_to_query:
+        api_stats = fetch_sizes_from_github_api(repo_slug, DEFAULT_BRANCH, token=token)
+        if api_stats and api_stats.get("total_count", 0) > 0:
+            any_api_success = True
+            for k in combined:
+                combined[k] += api_stats.get(k, 0)
+
+    if any_api_success and combined["full_count"] > 0:
+        return combined
 
     # 2. Fallback to local disk calculation (excluding .git and caches)
-    full_bytes, full_count = calculate_local_dir_size(FULL_DIR)
-    thumb_bytes, thumb_count = calculate_local_dir_size(THUMB_DIR)
-    total_bytes, total_count = calculate_local_dir_size(BASE_DIR)
+    for root_dir in {BASE_DIR, storage_config.get_storage_root()}:
+        fb, fc = calculate_local_dir_size(os.path.join(root_dir, "wallpapers", "full"))
+        tb, tc = calculate_local_dir_size(os.path.join(root_dir, "wallpapers", "thumbnails"))
+        ab, ac = calculate_local_dir_size(root_dir)
+        combined["full_bytes"] += fb
+        combined["full_count"] += fc
+        combined["thumb_bytes"] += tb
+        combined["thumb_count"] += tc
+        combined["total_bytes"] += ab
+        combined["total_count"] += ac
 
-    return {
-        "full_bytes": full_bytes,
-        "full_count": full_count,
-        "thumb_bytes": thumb_bytes,
-        "thumb_count": thumb_count,
-        "total_bytes": total_bytes,
-        "total_count": total_count,
-    }
+    return combined
 
 
 def bytes_to_human(b: int) -> str:

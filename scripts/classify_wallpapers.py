@@ -45,9 +45,12 @@ MAX_PER_RUN = int(os.environ.get("MAX_CLASSIFY_PER_RUN", "50"))
 UPGRADE_SIMPLE_AI_RAW = os.environ.get("UPGRADE_SIMPLE_AI", "true").lower().strip()
 UPGRADE_SIMPLE_AI = UPGRADE_SIMPLE_AI_RAW in ("true", "1", "yes", "y")
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CATALOG_PATH = os.path.join(BASE_DIR, "wallpapers", "catalog.json")
-THUMB_DIR = os.path.join(BASE_DIR, "wallpapers", "thumbnails")
+import storage_config
+
+BASE_DIR = storage_config.REPO_ROOT
+WALLPAPERS_DIR = storage_config.get_wallpapers_dir()
+CATALOG_PATH = storage_config.get_catalog_path()
+THUMB_DIR = storage_config.get_thumb_dir()
 
 KEYWORD_CATEGORY_MAP = {
     "cars": ["car", "automobile", "truck", "motorcycle", "wheel", "racer", "jeep", "cab", "wagon", "convertible", "vehicle", "bus"],
@@ -250,7 +253,7 @@ def main():
     existing_cat_ids = set(categories_dict.keys())
 
     # Prioritize newly backfilled items if available
-    new_ids_file = os.path.join(BASE_DIR, "wallpapers", ".newly_added_ids.json")
+    new_ids_file = os.path.join(WALLPAPERS_DIR, ".newly_added_ids.json")
     priority_ids_list: List[str] = []
     if os.path.exists(new_ids_file):
         try:
