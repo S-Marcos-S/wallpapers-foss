@@ -3,9 +3,9 @@ run-name: "Daily Wallpaper Stats (${{ github.event_name == 'schedule' && 'Schedu
 
 on:
   schedule:
-    # Executa todos os dias às 04:00 UTC (01:00 da manhã no Horário de Brasília)
+    # Runs daily at 04:00 UTC (01:00 BRT)
     - cron: '0 4 * * *'
-  workflow_dispatch: # Permite disparar manualmente a qualquer momento
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -41,7 +41,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_REF_NAME: ${{ github.ref_name }}
+          PRIMARY_REPO_BRANCH: main
+          STORAGE_REPO_BRANCH: main
           EXTRA_STORAGE_REPOS: S-Marcos-S/Wallpapers-
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -50,16 +51,18 @@ jobs:
           python scripts/wallpaper_stats.py
 
       - name: Commit and push updated README
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          if [ -n "$(git status --porcelain README.md wallpapers/catalog.json)" ]; then
-            git add README.md wallpapers/catalog.json
+          if [ -n "$(git status --porcelain README.md)" ]; then
+            git add README.md
             git commit -m "docs(stats): update daily wallpaper storage & AI statistics [skip ci]"
-            git pull --rebase origin main
-            git push origin main
-            echo "Successfully updated and pushed README.md."
+            git pull --rebase --autostash origin "$TARGET_BRANCH"
+            git push origin "$TARGET_BRANCH"
+            echo "Successfully updated and pushed README.md to $TARGET_BRANCH."
           else
             echo "No changes detected in README.md."
           fi

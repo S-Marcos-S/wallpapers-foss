@@ -218,8 +218,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PRIMARY_REPO_BRANCH: main
           STORAGE_REPO_DIR: storage_repo
           STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
+          STORAGE_REPO_BRANCH: main
+          EXTRA_STORAGE_REPOS: S-Marcos-S/Wallpapers-
         run: |
           python scripts/wallpaper_stats.py
 
@@ -227,8 +231,13 @@ jobs:
         if: steps.process_wallpapers.outputs.new_count > 0
         env:
           ISSUE_NUM: ${{ steps.context.outputs.issue_number }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PRIMARY_REPO_BRANCH: main
           STORAGE_REPO_DIR: storage_repo
           STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
+          STORAGE_REPO_BRANCH: main
+          EXTRA_STORAGE_REPOS: S-Marcos-S/Wallpapers-
         run: |
           rm -f storage_repo/wallpapers/.newly_added_ids.json 2>/dev/null || true
           python scripts/safe_git_push.py

@@ -85,6 +85,7 @@ def push_readme_update(issue_number: str):
     """Pushes updated README.md stats in the main wallpapers-foss repository when using external storage."""
     if not storage_config.is_external_storage():
         return
+    target_branch = os.environ.get("GITHUB_REF_NAME", "main").strip() or "main"
     run('git config user.name "github-actions[bot]"', cwd=BASE_DIR)
     run('git config user.email "41898282+github-actions[bot]@users.noreply.github.com"', cwd=BASE_DIR)
     status = run("git status --porcelain README.md", cwd=BASE_DIR).stdout.strip()
@@ -92,8 +93,8 @@ def push_readme_update(issue_number: str):
         return
     run("git add README.md", cwd=BASE_DIR)
     run(f'git commit -m "docs(stats): update README after issue #{issue_number} [skip ci]"', cwd=BASE_DIR, check=False)
-    run("git pull --rebase origin main", cwd=BASE_DIR, check=False)
-    run("git push origin main", cwd=BASE_DIR, check=False)
+    run(f"git pull --rebase --autostash origin {target_branch}", cwd=BASE_DIR, check=False)
+    run(f"git push origin {target_branch}", cwd=BASE_DIR, check=False)
 
 
 def main():

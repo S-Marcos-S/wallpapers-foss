@@ -49,6 +49,7 @@ jobs:
           sparse-checkout: |
             scripts
             wallpapers/catalog.json
+            README.md
           sparse-checkout-cone-mode: false
 
       - name: Checkout overflow storage repository
@@ -117,4 +118,34 @@ jobs:
             echo "Successfully committed and pushed backfilled wallpapers to S-Marcos-S/Wallpapers-."
           else
             echo "No new wallpapers to commit."
+          fi
+
+      - name: Update statistics in README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WALLPAPERS_REPO_TOKEN: ${{ secrets.WALLPAPERS_REPO_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PRIMARY_REPO_BRANCH: main
+          STORAGE_REPO_DIR: storage_repo
+          STORAGE_REPO_SLUG: S-Marcos-S/Wallpapers-
+          STORAGE_REPO_BRANCH: main
+          EXTRA_STORAGE_REPOS: S-Marcos-S/Wallpapers-
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_STRING_SESSION: ${{ secrets.TELEGRAM_STRING_SESSION }}
+        run: |
+          python scripts/wallpaper_stats.py
+
+      - name: Commit and push updated README stats
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ -n "$(git status --porcelain README.md)" ]; then
+            git add README.md
+            git commit -m "docs(stats): update README wallpaper stats after backfill [skip ci]"
+            git pull --rebase --autostash origin "$TARGET_BRANCH"
+            git push origin "$TARGET_BRANCH"
           fi
