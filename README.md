@@ -41,7 +41,7 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 22/12/2026 às 11:53 (Horário de Brasília) (`2026-12-22 14:53 UTC`)
+> **Última atualização:** 22/12/2026 às 17:18 (Horário de Brasília) (`2026-12-22 20:18 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
@@ -57,9 +57,9 @@ Coleção de papéis de parede projetados para celulares.
 | :--- | :---: | :---: | :---: |
 | **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **4.247 GB** | 4348.8 MB | 1541 |
 | **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.058 GB** | 59.4 MB | 1556 |
-| Repositório Principal ([`S-Marcos-S/wallpapers-foss`](https://github.com/S-Marcos-S/wallpapers-foss)) | **4.312 GB** | 4415.2 MB | 3197 |
+| Repositório Principal ([`S-Marcos-S/wallpapers-foss`](https://github.com/S-Marcos-S/wallpapers-foss)) | **4.312 GB** | 4415.2 MB | 3199 |
 | Repositório de Expansão ([`S-Marcos-S/Wallpapers-`](https://github.com/S-Marcos-S/Wallpapers-)) | **0.002 GB** | 1.6 MB | 7 |
-| **Total Combinado (2 Repositórios)** | **4.313 GB** | **4416.8 MB** | **3204** |
+| **Total Combinado (2 Repositórios)** | **4.313 GB** | **4416.8 MB** | **3206** |
 
 ### Status das Descrições e Classificação por IA
 
