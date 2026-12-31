@@ -41,55 +41,55 @@ Coleção de papéis de parede projetados para celulares.
 <!-- START_WALLPAPER_STATS -->
 ## Painel de Estatísticas Diárias do Repositório
 
-> **Última atualização:** 31/12/2026 às 09:56 (Horário de Brasília) (`2026-12-31 12:56 UTC`)
+> **Última atualização:** 31/12/2026 às 17:52 (Horário de Brasília) (`2026-12-31 20:52 UTC`)
 
 ### 📊 Progresso da Curadoria de Wallpapers em Alta Definição
 
 | Métrica | Quantidade | Detalhes |
 | :--- | :---: | :--- |
-| **Wallpapers HD no Canal Oficial** | **20755** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
-| **Wallpapers Curados no Aplicativo** | **1555** | **7.5%** `█░░░░░░░░░░░░░░░░░░░` |
-| **Restantes para Curadoria** | **19200** | Fila de expansão e curadoria contínua |
+| **Wallpapers HD no Canal Oficial** | **20786** | Origem: [`@amandinhawallpaper`](https://t.me/amandinhawallpaper) |
+| **Wallpapers Curados no Aplicativo** | **1583** | **7.6%** `█░░░░░░░░░░░░░░░░░░░` |
+| **Restantes para Curadoria** | **19203** | Fila de expansão e curadoria contínua |
 
 ### Armazenamento e Consumo em Disco (2 Repositórios)
 
 | Diretório / Repositório | Tamanho em Gigabytes | Tamanho em Megabytes | Arquivos |
 | :--- | :---: | :---: | :---: |
-| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **4.315 GB** | 4418.5 MB | 1563 |
-| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.059 GB** | 60.0 MB | 1578 |
+| **Wallpapers em Alta Resolução (`wallpapers/full/`)** | **4.364 GB** | 4468.9 MB | 1591 |
+| **Miniaturas Otimizadas (`wallpapers/thumbnails/`)** | **0.059 GB** | 60.9 MB | 1606 |
 | Repositório Principal ([`S-Marcos-S/wallpapers-foss`](https://github.com/S-Marcos-S/wallpapers-foss)) | **4.312 GB** | 4415.2 MB | 3199 |
-| Repositório de Expansão ([`S-Marcos-S/Wallpapers-`](https://github.com/S-Marcos-S/Wallpapers-)) | **0.070 GB** | 72.0 MB | 51 |
-| **Total Combinado (2 Repositórios)** | **4.382 GB** | **4487.2 MB** | **3250** |
+| Repositório de Expansão ([`S-Marcos-S/Wallpapers-`](https://github.com/S-Marcos-S/Wallpapers-)) | **0.120 GB** | 123.2 MB | 107 |
+| **Total Combinado (2 Repositórios)** | **4.432 GB** | **4538.4 MB** | **3306** |
 
 ### Status das Descrições e Classificação por IA
 
 | Método de Descrição | Quantidade | Porcentagem | Barra de Progresso |
 | :--- | :---: | :---: | :--- |
-| **IA Avançada (Google Gemini)** | **1550** | **99.7%** | `███████████████████░` |
+| **IA Avançada (Google Gemini)** | **1578** | **99.7%** | `███████████████████░` |
 | **IA Simples (MobileNetV3 / Local)** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Curadoria Manual (Humana)** | **5** | **0.3%** | `░░░░░░░░░░░░░░░░░░░░` |
 | **Pendentes / Sem Descrição** | **0** | **0.0%** | `░░░░░░░░░░░░░░░░░░░░` |
-| **Total Geral no Catálogo** | **1555** | **100%** | |
+| **Total Geral no Catálogo** | **1583** | **100%** | |
 
 ### Tipos de Papéis de Parede
 
-- **Imagens Estáticas (WebP / JPG):** **1545** (99.4%)
+- **Imagens Estáticas (WebP / JPG):** **1573** (99.4%)
 - **Live Wallpapers / Vídeos (MP4):** **10** (0.6%)
 
 ### Distribuição por Categorias
 
 | Categoria | Quantidade | Proporção |
 | :--- | :---: | :---: |
-| `Oled` | **359** | 23.1% |
-| `Anime` | **255** | 16.4% |
-| `Abstract` | **205** | 13.2% |
-| `Nature` | **150** | 9.6% |
-| `Fantasy` | **144** | 9.3% |
-| `Minimal` | **94** | 6.0% |
-| `Cars` | **87** | 5.6% |
-| `Animals` | **85** | 5.5% |
-| `Games` | **73** | 4.7% |
-| `Space` | **59** | 3.8% |
+| `Oled` | **372** | 23.5% |
+| `Anime` | **255** | 16.1% |
+| `Abstract` | **214** | 13.5% |
+| `Nature` | **150** | 9.5% |
+| `Fantasy` | **144** | 9.1% |
+| `Minimal` | **94** | 5.9% |
+| `Cars` | **88** | 5.6% |
+| `Animals` | **85** | 5.4% |
+| `Games` | **73** | 4.6% |
+| `Space` | **64** | 4.0% |
 | `City` | **19** | 1.2% |
 | `Live` | **10** | 0.6% |
 | `Cyberpunk` | **9** | 0.6% |
